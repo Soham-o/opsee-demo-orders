@@ -32,6 +32,13 @@ Synthetic orders: `python tools/generate_orders.py --seed 7 --count 3`
 
 Every service also has `/healthz`, `/readyz`, `/version` and `/metrics`.
 
+## What this repository proves
+
+- **Honest about uncertainty.** If `payments` does not answer clearly, the order is neither confirmed nor failed; a retry with the same key settles it.
+- **Contract tested.** What it sends and reads is checked against the interface that `payments` publishes.
+- **One limit for the whole call,** even if every single step is fast.
+- **Hard limits.** The image runs without root and read-only, with 96 MB of memory.
+
 ## Settings
 
 | Variable | Default | Meaning |
