@@ -1,6 +1,24 @@
 # opsee-demo-orders
 
+> **Part of the [OP.see platform](https://github.com/Soham-o/opsee).** OP.see decides whether a build may reach production, and keeps the proof.
+>
+> | Repository | Role |
+> |---|---|
+> | [opsee](https://github.com/Soham-o/opsee) | The control plane: checks evidence, applies the policy, asks people, deploys through Git, goes back |
+> | [opsee-workflows](https://github.com/Soham-o/opsee-workflows) | The one trusted build: test, scan, publish, sign |
+> | [opsee-demo-payments](https://github.com/Soham-o/opsee-demo-payments) | Demo service: payments |
+> | **opsee-demo-orders** (you are here) | Demo service: orders, calls payments |
+> | [opsee-gitops](https://github.com/Soham-o/opsee-gitops) | What should run in each environment. Argo CD follows it |
+
 A small demo service that OP.see releases, deploys and rolls back. It handles **synthetic data only** and has no sign-in, so it must not face the internet.
+
+```mermaid
+flowchart LR
+    code["This repository<br/>merge to main"] --> build["opsee-workflows<br/>test, scan, sign"] --> image["Signed image<br/>on GHCR"] --> opsee{"OP.see<br/>policy and approval"}
+    opsee -- "digest" --> gitops["opsee-gitops"] --> cluster["Argo CD<br/>dev, staging, prod-sim"]
+```
+
+At run time, `orders` calls `payments` over HTTP and nothing else.
 
 | Endpoint | Purpose |
 |---|---|
@@ -13,6 +31,13 @@ A small demo service that OP.see releases, deploys and rolls back. It handles **
 Synthetic orders: `python tools/generate_orders.py --seed 7 --count 3`
 
 Every service also has `/healthz`, `/readyz`, `/version` and `/metrics`.
+
+## What this repository proves
+
+- **Honest about uncertainty.** If `payments` does not answer clearly, the order is neither confirmed nor failed; a retry with the same key settles it.
+- **Contract tested.** What it sends and reads is checked against the interface that `payments` publishes.
+- **One limit for the whole call,** even if every single step is fast.
+- **Hard limits.** The image runs without root and read-only, with 96 MB of memory.
 
 ## Settings
 
